@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PoolList } from "@/components/PoolList";
+import { AcceptAgreementForm } from "@/components/AcceptAgreementForm";
+import { hasCurrentAcceptance } from "@/lib/legal";
 import type { DoerProfile, Task, TaskType } from "@/lib/database.types";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +36,14 @@ export default async function PoolPage() {
         <Link href="/doer/apply" className="text-sm font-medium text-neutral-900 underline">
           {doerProfile ? "View application status" : "Apply to be a Doer"}
         </Link>
+      </div>
+    );
+  }
+
+  if (!(await hasCurrentAcceptance(supabase, user.id, "doer_agreement"))) {
+    return (
+      <div className="px-6 py-10">
+        <AcceptAgreementForm document="doer_agreement" redirectPath="/pool" />
       </div>
     );
   }

@@ -134,6 +134,11 @@ export interface Task {
   offer_cents: number | null;
   /** The counter-offer both sides agreed on, when the price came from one (0018). */
   agreed_offer_id: string | null;
+  /** Frozen copy of the task both sides agreed to (0021). Null until accepted. */
+  agreed_scope: import("@/lib/legal").AgreedScope | null;
+  agreed_scope_hash: string | null;
+  agreed_scope_at: string | null;
+  agreed_scope_version: number;
 }
 
 export type TaskOfferStatus = "pending" | "accepted" | "declined" | "countered" | "withdrawn" | "expired";
