@@ -130,6 +130,11 @@ export interface Task {
   is_plus: boolean;
   /** Done Plus credit applied to the charge; Done's share, never the Doer's (0016). */
   credit_applied_cents: number;
+  /** Frozen copy of the task both sides agreed to (0017). Null until accepted. */
+  agreed_scope: import("@/lib/legal").AgreedScope | null;
+  agreed_scope_hash: string | null;
+  agreed_scope_at: string | null;
+  agreed_scope_version: number;
 }
 
 export interface TaskStatusHistoryRow {

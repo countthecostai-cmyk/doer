@@ -3,6 +3,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { transitionTask, TransitionConflictError, IllegalTransitionError } from "@/lib/task-transitions";
 import { notify } from "@/lib/notify";
+import { legalErrorMessage } from "@/lib/legal";
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Task } from "@/lib/database.types";
@@ -30,23 +32,52 @@ function friendlyError(e: unknown): string {
 // (someone else already took the task) surfaces via TransitionConflictError's
 // message in that boundary.
 
-export async function acceptTask(taskId: string): Promise<void> {
+/**
+ * Accept a task. Unlike the other Doer actions this one reports errors
+ * inline (AcceptTaskForm), because the Doer must first confirm the task's
+ * exact scope: that confirmation is stored by the database, and the
+ * accept itself is refused without it (tasks_enforce_scope_on_status, 0017).
+ */
+export async function acceptTask(
+  taskId: string,
+  _prev: { error?: string } | undefined,
+  formData: FormData
+): Promise<{ error?: string }> {
+  if (formData.get("scope_ack") !== "on") {
+    return { error: "Tick the box to confirm you'll do only this task." };
+  }
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("You must be signed in.");
+  if (!user) return { error: "You must be signed in." };
 
-  const task = await transitionTask<Partial<Task>>(supabase, {
-    taskId,
-    from: "matching",
-    to: "accepted",
-    actor: "doer",
-    changedByUser: user.id,
-    extraPatch: { doer_id: user.id },
+  const userAgent = (await headers()).get("user-agent")?.slice(0, 500) ?? null;
+  const { error: ackError } = await supabase.rpc("record_task_scope_acceptance", {
+    p_task_id: taskId,
+    p_context: "task_accept",
+    p_user_agent: userAgent,
   });
+  if (ackError) return { error: legalErrorMessage(ackError) };
+
+  let task: Partial<Task>;
+  try {
+    task = await transitionTask<Partial<Task>>(supabase, {
+      taskId,
+      from: "matching",
+      to: "accepted",
+      actor: "doer",
+      changedByUser: user.id,
+      extraPatch: { doer_id: user.id },
+    });
+  } catch (e) {
+    const err = e as { hint?: string; cause?: { hint?: string } };
+    const hint = err?.hint ?? err?.cause?.hint;
+    if (hint) return { error: legalErrorMessage({ hint }) };
+    return { error: friendlyError(e) };
+  }
   await notify(
-    task.requester_id,
+    task.requester_id as string,
     "task_accepted",
     "A Doer accepted your task",
     "Your task has been claimed and will begin soon."
