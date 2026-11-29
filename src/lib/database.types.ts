@@ -122,6 +122,14 @@ export interface Task {
   cancellation_reason: string | null;
   created_at: string;
   updated_at: string;
+  /** When an unaccepted matching task closes (0015). */
+  expires_at: string | null;
+  /** Service fee charged to the Requester; Done's, never the Doer's (0016). */
+  service_fee_cents: number;
+  /** Requester was a Done Plus member when the task was posted: priority matching (0016). */
+  is_plus: boolean;
+  /** Done Plus credit applied to the charge; Done's share, never the Doer's (0016). */
+  credit_applied_cents: number;
 }
 
 export interface TaskStatusHistoryRow {
