@@ -7,8 +7,9 @@ export default function Home() {
         Be a Doer.
       </h1>
       <p className="mx-auto mt-4 max-w-xl text-lg text-neutral-600">
-        Browse open tasks nearby, claim the ones you want, and get paid — labor,
-        errands, and on-demand personal tasks, on your own schedule.
+        Earn doing local jobs for people near you: moving help, yard work,
+        cleaning, errands, pet care and more. Pick the jobs you want, work your
+        own hours, and get paid.
       </p>
       <div className="mt-8 flex justify-center gap-4">
         <Link

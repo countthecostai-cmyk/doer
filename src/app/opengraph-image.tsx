@@ -3,7 +3,7 @@ import { markDataUri } from "@/components/brand/markSvg";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Done Doer";
+export const alt = "Doer by Done — Earn doing local jobs";
 
 // Bricolage Grotesque for the wordmark and tagline; falls back to the default font if Google Fonts can't be reached.
 async function loadBrandFont(weight: 500 | 800): Promise<ArrayBuffer | null> {
@@ -43,7 +43,7 @@ export default async function OpengraphImage() {
           doer
         </div>
         <div style={{ display: "flex", marginTop: 12, fontSize: 34, fontWeight: 500, color: "rgba(255,255,255,0.72)", fontFamily: brandFont ? "Bricolage" : undefined }}>
-          Find work nearby. Get paid.
+          Earn doing local jobs.
         </div>
       </div>
     ),

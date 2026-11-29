@@ -5,9 +5,9 @@ import { Nav } from "@/components/Nav";
 import { SkipLink } from "@/components/SkipLink";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://doer.done.app";
-const title = "Done Doer — Find work nearby";
+const title = "Doer by Done — Earn doing local jobs";
 const description =
-  "The Doer app for Done, a local on-demand task marketplace. Browse open tasks, claim jobs, and get paid.";
+  "Doer is how local people earn with Done, a local services marketplace. Pick up nearby jobs like moving help, yard work, cleaning, errands and pet care, work your own hours, and get paid.";
 
 const brandFont = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title,
     description,
-    siteName: "Done Doer",
+    siteName: "Doer by Done",
     type: "website",
   },
   twitter: {
