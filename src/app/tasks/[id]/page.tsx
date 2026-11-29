@@ -3,6 +3,11 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { TaskActions } from "@/components/TaskActions";
 import { TaskMessages } from "@/components/TaskMessages";
+import { AgreedScopeCard } from "@/components/AgreedScopeCard";
+import { ScopeChanges } from "@/components/ScopeChanges";
+import { ReportIncidentForm } from "@/components/ReportIncidentForm";
+import { AcceptAgreementForm } from "@/components/AcceptAgreementForm";
+import { hasCurrentAcceptance, SCOPE_CHANGE_OPEN_STATUSES, type TaskScopeChange } from "@/lib/legal";
 import { STATUS_LABELS, type TaskStatus } from "@/lib/task-state-machine";
 import { formatCents } from "@/lib/pricing";
 import type { DoerProfile, Message, Task, TaskStatusHistoryRow, TaskType } from "@/lib/database.types";
@@ -65,7 +70,23 @@ export default async function TaskDetailPage({
   }
 
   const isAssignedDoer = task.doer_id === user.id;
-  const canClaim = isApprovedDoer && !task.doer_id;
+  const isOpen = !task.doer_id && (task.status === "matching" || task.status === "quoted");
+  // A Doer who hasn't accepted the current Doer Agreement accepts it here
+  // before they can claim; the database refuses the claim without it (0017).
+  const needsAgreement =
+    isApprovedDoer && isOpen && !(await hasCurrentAcceptance(supabase, user.id, "doer_agreement"));
+  const canClaim = isApprovedDoer && !task.doer_id && !needsAgreement;
+  const canReport = isAssignedDoer || (isApprovedDoer && isOpen);
+
+  let scopeChanges: TaskScopeChange[] = [];
+  if (isAssignedDoer && task.agreed_scope) {
+    const { data: changesData } = await supabase
+      .from("task_scope_changes")
+      .select("*")
+      .eq("task_id", id)
+      .order("created_at", { ascending: false });
+    scopeChanges = (changesData as TaskScopeChange[]) ?? [];
+  }
   const canMessage = isAssignedDoer && !!task.requester_id && !!task.doer_id;
 
   let initialMessages: Message[] = [];
@@ -134,8 +155,26 @@ export default async function TaskDetailPage({
         )}
       </div>
 
-      {task.description && (
-        <p className="rounded-lg bg-neutral-50 p-3 text-sm text-neutral-700">{task.description}</p>
+      {isAssignedDoer && task.agreed_scope ? (
+        <>
+          <AgreedScopeCard
+            scope={task.agreed_scope}
+            version={task.agreed_scope_version}
+            agreedAt={task.agreed_scope_at}
+            viewer="doer"
+          />
+          <ScopeChanges
+            taskId={task.id}
+            changes={scopeChanges}
+            currentUserId={user.id}
+            canPropose={(SCOPE_CHANGE_OPEN_STATUSES as readonly string[]).includes(task.status)}
+            otherPartyName={requesterFirstName}
+          />
+        </>
+      ) : (
+        task.description && (
+          <p className="rounded-lg bg-neutral-50 p-3 text-sm text-neutral-700">{task.description}</p>
+        )
       )}
 
       {task.requires_photo_proof && (
@@ -150,6 +189,8 @@ export default async function TaskDetailPage({
           {task.completion_note && <p className="mt-2 text-sm text-neutral-600">{task.completion_note}</p>}
         </div>
       )}
+
+      {needsAgreement && <AcceptAgreementForm document="doer_agreement" redirectPath={`/tasks/${task.id}`} />}
 
       <TaskActions
         taskId={task.id}
@@ -167,6 +208,8 @@ export default async function TaskDetailPage({
           initialMessages={initialMessages}
         />
       )}
+
+      {canReport && <ReportIncidentForm taskId={task.id} />}
 
       <div>
         <h2 className="mb-3 text-sm font-semibold text-neutral-700">Timeline</h2>

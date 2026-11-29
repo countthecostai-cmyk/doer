@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { acceptTask, markEnRoute, markArrived, startTask, completeTask, cancelTask } from "@/app/tasks/actions";
+import { markEnRoute, markArrived, startTask, completeTask, cancelTask } from "@/app/tasks/actions";
 import type { TaskStatus } from "@/lib/task-state-machine";
+import { AcceptTaskForm } from "@/components/AcceptTaskForm";
 
 // Doer-only action gating — mirrors TRANSITION_ACTORS for actor "doer".
 // Never render a button for a move the state machine doesn't allow a doer
@@ -30,13 +31,7 @@ export function TaskActions({
   canClaim: boolean;
 }) {
   if (canClaim && status === "matching") {
-    return (
-      <form action={acceptTask.bind(null, taskId)}>
-        <button className="w-full rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800">
-          Accept this task
-        </button>
-      </form>
-    );
+    return <AcceptTaskForm taskId={taskId} />;
   }
 
   if (!isAssignedDoer) return null;
