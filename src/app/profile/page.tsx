@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AvailabilityToggle } from "@/components/AvailabilityToggle";
 import { ProfileForm } from "@/components/ProfileForm";
 import type { DoerProfile, Profile } from "@/lib/database.types";
+import { DoerTrustCard } from "@/components/DoerTrustCard";
 
 export const dynamic = "force-dynamic";
 
@@ -91,16 +92,7 @@ export default async function ProfilePage() {
         </p>
       </div>
 
-      {doerProfile.rating_count > 0 && (
-        <div className="rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm">
-          <span className="font-medium text-neutral-900">
-            ⭐ {doerProfile.rating_avg?.toFixed(1) ?? "—"}
-          </span>{" "}
-          <span className="text-neutral-500">
-            ({doerProfile.rating_count} {doerProfile.rating_count === 1 ? "review" : "reviews"})
-          </span>
-        </div>
-      )}
+      <DoerTrustCard doerProfile={doerProfile} />
 
       <div>
         <h2 className="mb-2 text-sm font-semibold text-neutral-700">Your details</h2>

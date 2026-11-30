@@ -99,6 +99,14 @@ export default async function TaskDetailPage({
         </span>
       </div>
 
+      {task.status === "matching" && !task.doer_id && task.preferred_doer_id === user.id && (
+        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          A past customer booked you again and asked for you first.
+          {task.preferred_until &&
+            ` It's yours to accept until ${new Date(task.preferred_until).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}, then it opens to other Doers.`}
+        </div>
+      )}
+
       <a
         href={navigateUrl(task)}
         target="_blank"
@@ -165,6 +173,7 @@ export default async function TaskDetailPage({
           currentUserId={user.id}
           otherPartyName={requesterFirstName}
           initialMessages={initialMessages}
+          notice="Keep the job and payment in Done so your payout is protected. Taking payment outside Done breaks the Doer agreement. Phone numbers, emails and payment apps are hidden here."
         />
       )}
 

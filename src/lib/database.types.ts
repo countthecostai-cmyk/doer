@@ -46,6 +46,8 @@ export interface DoerProfile {
   is_available: boolean;
   rating_avg: number | null;
   rating_count: number;
+  /** Jobs paid through Done (0017). Only these count toward rating, tier and priority access. */
+  paid_jobs_count: number;
   bio: string | null;
   applied_at: string;
   approved_at: string | null;
@@ -130,6 +132,12 @@ export interface Task {
   is_plus: boolean;
   /** Done Plus credit applied to the charge; Done's share, never the Doer's (0016). */
   credit_applied_cents: number;
+  /** Customer had already paid this Doer through Done (0017). */
+  is_repeat_pair: boolean;
+  /** Rebook: the Doer this task is offered to first (0017). */
+  preferred_doer_id: string | null;
+  /** Rebook: end of the exclusive offer window (0017). */
+  preferred_until: string | null;
 }
 
 export interface TaskStatusHistoryRow {
@@ -241,6 +249,8 @@ export interface Message {
   sender_id: string;
   recipient_id: string;
   body: string;
+  /** A phone number, email or payment handle was hidden on send (0017). */
+  contact_masked: boolean;
   read_at: string | null;
   created_at: string;
 }
