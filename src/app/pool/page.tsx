@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PoolList } from "@/components/PoolList";
+import { doerTier, hasPriorityAccess, PRIORITY_WINDOW_MINUTES, REBOOK_OFFER_HOURS } from "@/lib/doer-tier";
 import type { DoerProfile, Task, TaskType } from "@/lib/database.types";
 
 export const dynamic = "force-dynamic";
@@ -39,8 +40,9 @@ export default async function PoolPage() {
   }
 
   // RLS (tasks_select open-pool branch) already restricts this to approved,
-  // non-suspended doers and to unclaimed matching tasks — no client filter
-  // needed or trusted here.
+  // non-suspended doers and to unclaimed matching tasks, and (0017) holds
+  // back rebook offers for the chosen Doer and brand-new tasks for
+  // priority Doers. No client filter needed or trusted here.
   const { data } = await supabase
     .from("tasks")
     .select("*, task_types(name, slug)")
@@ -52,6 +54,14 @@ export default async function PoolPage() {
     .order("is_plus", { ascending: false })
     .order("created_at", { ascending: true });
 
+  // Customers who rebooked this Doer come first.
+  const tasks = ((data as TaskWithType[]) ?? []).slice().sort(
+    (a, b) => Number(b.preferred_doer_id === user.id) - Number(a.preferred_doer_id === user.id)
+  );
+  const priority = hasPriorityAccess(
+    doerTier(doerProfile.paid_jobs_count ?? 0, doerProfile.rating_avg != null ? Number(doerProfile.rating_avg) : null)
+  );
+
   return (
     <div className="mx-auto max-w-2xl px-6 py-10">
       <div className="mb-6">
@@ -59,8 +69,14 @@ export default async function PoolPage() {
         <p className="text-sm text-neutral-500">
           Every open task, Done Plus members first, then oldest first. Tap one to see details and accept it.
         </p>
+        <p className="mt-2 text-xs text-neutral-500">
+          {priority
+            ? `Priority access: you see new jobs ${PRIORITY_WINDOW_MINUTES} minutes before other Doers.`
+            : `Trusted and Top Doers see new jobs ${PRIORITY_WINDOW_MINUTES} minutes early. Paid jobs on Done get you there.`}{" "}
+          Customers who rebook you get you first for {REBOOK_OFFER_HOURS} hours.
+        </p>
       </div>
-      <PoolList tasks={(data as TaskWithType[]) ?? []} />
+      <PoolList tasks={tasks} currentUserId={user.id} />
     </div>
   );
 }

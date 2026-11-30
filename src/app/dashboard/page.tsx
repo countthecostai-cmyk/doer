@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { DoerProfile, Profile, Task, TaskType } from "@/lib/database.types";
+import { DoerTrustCard } from "@/components/DoerTrustCard";
 import { STATUS_LABELS, ACTIVE_TASK_STATUSES } from "@/lib/task-state-machine";
 import { formatCents, totalDoerPayoutCents } from "@/lib/pricing";
 
@@ -97,6 +98,8 @@ export default async function DashboardPage() {
 
       {isApprovedDoer && (
         <>
+          <DoerTrustCard doerProfile={doerProfile} />
+
           <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatCard label="Open tasks" value={String(openPoolCount)} href="/pool" />
             <StatCard label="Active jobs" value={String(activeJobs.length)} href="/jobs" />

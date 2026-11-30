@@ -18,7 +18,7 @@ type TaskWithType = Task & { task_types: Pick<TaskType, "name" | "slug"> | null 
  * cue to re-fetch the RLS-filtered, joined list from the server rather than
  * trying to patch a partial payload into shape client-side.
  */
-export function PoolList({ tasks }: { tasks: TaskWithType[] }) {
+export function PoolList({ tasks, currentUserId }: { tasks: TaskWithType[]; currentUserId?: string }) {
   const router = useRouter();
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -52,6 +52,9 @@ export function PoolList({ tasks }: { tasks: TaskWithType[] }) {
           >
             <div className="min-w-0">
               <p className="truncate font-medium text-neutral-900">{task.task_types?.name ?? task.title}</p>
+              {currentUserId && task.preferred_doer_id === currentUserId && (
+                <p className="text-xs font-medium text-green-700">A past customer asked for you</p>
+              )}
               <p className="truncate text-sm text-neutral-500">{task.address}</p>
               <p className="text-xs text-neutral-500">{STATUS_LABELS[task.status]}</p>
             </div>
