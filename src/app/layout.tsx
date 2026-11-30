@@ -52,7 +52,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${brandFont.variable} ${textFont.variable}`}>
-      <body className="min-h-screen bg-neutral-50 text-neutral-900 antialiased">
+      <body className="min-h-screen bg-white text-neutral-900 antialiased">
         <SkipLink />
         <Nav />
         <main id="main-content" tabIndex={-1}>
