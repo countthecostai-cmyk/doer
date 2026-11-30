@@ -73,6 +73,17 @@ export default async function TaskDetailPage({
     photoUrl = signed?.signedUrl ?? null;
   }
 
+  // Photos the Customer attached when posting (done repo, migration 0020).
+  // Storage only lets through Doers who can already see this task.
+  const requestPhotoPaths = (task as Task & { request_photo_paths?: string[] }).request_photo_paths ?? [];
+  let requestPhotoUrls: string[] = [];
+  if (requestPhotoPaths.length > 0) {
+    const { data: signedList } = await supabase.storage
+      .from("request-photos")
+      .createSignedUrls(requestPhotoPaths, 3600);
+    requestPhotoUrls = (signedList ?? []).map((s) => s.signedUrl).filter((u): u is string => Boolean(u));
+  }
+
   const isAssignedDoer = task.doer_id === user.id;
   const canClaim = isApprovedDoer && !task.doer_id;
   const canMessage = isAssignedDoer && !!task.requester_id && !!task.doer_id;
@@ -145,6 +156,16 @@ export default async function TaskDetailPage({
         )}
       </div>
 
+      {requestPhotoUrls.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {requestPhotoUrls.map((src, i) => (
+            <a key={src} href={src} target="_blank" rel="noreferrer" className="block h-24 w-24 overflow-hidden rounded-lg border border-neutral-200">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={`Customer photo ${i + 1}`} className="h-full w-full object-cover" />
+            </a>
+          ))}
+        </div>
+      )}
       {task.description && (
         <p className="rounded-lg bg-neutral-50 p-3 text-sm text-neutral-700">{task.description}</p>
       )}
