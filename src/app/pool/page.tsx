@@ -46,6 +46,10 @@ export default async function PoolPage() {
     .select("*, task_types(name, slug)")
     .eq("status", "matching")
     .is("doer_id", null)
+    // Skip tasks past their 24-hour window: they're about to close.
+    .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+    // Done Plus members get priority matching: their tasks list first.
+    .order("is_plus", { ascending: false })
     .order("created_at", { ascending: true });
 
   return (
@@ -53,7 +57,7 @@ export default async function PoolPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-semibold">Job pool</h1>
         <p className="text-sm text-neutral-500">
-          Every open task, oldest first. Tap one to see details and accept it.
+          Every open task, Done Plus members first, then oldest first. Tap one to see details and accept it.
         </p>
       </div>
       <PoolList tasks={(data as TaskWithType[]) ?? []} />

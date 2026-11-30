@@ -3,9 +3,11 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { TaskActions } from "@/components/TaskActions";
 import { TaskMessages } from "@/components/TaskMessages";
+import { LiveJobTracker } from "@/components/LiveJobTracker";
+import { DoerOffers } from "@/components/DoerOffers";
 import { STATUS_LABELS, type TaskStatus } from "@/lib/task-state-machine";
 import { formatCents } from "@/lib/pricing";
-import type { DoerProfile, Message, Task, TaskStatusHistoryRow, TaskType } from "@/lib/database.types";
+import type { DoerProfile, Message, Task, TaskOffer, TaskStatusHistoryRow, TaskType } from "@/lib/database.types";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +58,13 @@ export default async function TaskDetailPage({
     .eq("task_id", id)
     .order("created_at", { ascending: true });
 
+  // This Doer's own negotiation thread on a name-your-price task (0018).
+  const { data: offerRows } =
+    task.offer_cents != null && isApprovedDoer
+      ? await supabase.rpc("list_task_offers", { p_task_id: id })
+      : { data: [] as TaskOffer[] };
+  const myOffers = ((offerRows as TaskOffer[] | null) ?? []).filter((o) => o.doer_id === user.id);
+
   let photoUrl: string | null = null;
   if (task.completion_photo_url) {
     const { data: signed } = await supabase.storage
@@ -94,10 +103,12 @@ export default async function TaskDetailPage({
           <h1 className="text-2xl font-semibold">{task.task_types?.name ?? task.title}</h1>
           <p className="text-sm text-neutral-500">{task.address}</p>
         </div>
-        <span className="shrink-0 rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-white">
+        <span className="shrink-0 rounded-full bg-cobalt px-3 py-1 text-xs font-medium text-white">
           {STATUS_LABELS[task.status]}
         </span>
       </div>
+
+      {isAssignedDoer && <LiveJobTracker status={task.status} viewer="doer" />}
 
       <a
         href={navigateUrl(task)}
@@ -151,8 +162,19 @@ export default async function TaskDetailPage({
         </div>
       )}
 
+      {task.offer_cents != null && isApprovedDoer && (canClaim || myOffers.length > 0) && (
+        <DoerOffers
+          taskId={task.id}
+          customerOfferCents={task.offer_cents}
+          offers={myOffers}
+          canNegotiate={task.status === "matching" && !task.doer_id}
+          requesterName={requesterFirstName}
+        />
+      )}
+
       <TaskActions
         taskId={task.id}
+        offerCents={task.offer_cents}
         status={task.status}
         requiresPhotoProof={task.requires_photo_proof}
         isAssignedDoer={isAssignedDoer}

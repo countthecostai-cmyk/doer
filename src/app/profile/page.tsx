@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RatingStars, VerifiedBadge, isVerifiedDoer } from "@/components/trust/TrustBadges";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AvailabilityToggle } from "@/components/AvailabilityToggle";
@@ -49,7 +50,7 @@ export default async function ProfilePage() {
         </p>
         <Link
           href="/doer/apply"
-          className="inline-block rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800"
+          className="inline-block rounded-lg bg-cobalt px-4 py-2.5 text-sm font-medium text-white hover:bg-cobalt-dark"
         >
           Apply to be a Doer
         </Link>
@@ -91,16 +92,20 @@ export default async function ProfilePage() {
         </p>
       </div>
 
-      {doerProfile.rating_count > 0 && (
-        <div className="rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm">
-          <span className="font-medium text-neutral-900">
-            ⭐ {doerProfile.rating_avg?.toFixed(1) ?? "—"}
-          </span>{" "}
-          <span className="text-neutral-500">
-            ({doerProfile.rating_count} {doerProfile.rating_count === 1 ? "review" : "reviews"})
-          </span>
+      <div className="rounded-2xl border border-neutral-200 bg-white p-4">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+          What customers see
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <RatingStars avg={doerProfile.rating_avg === null ? null : Number(doerProfile.rating_avg)} count={doerProfile.rating_count} size="md" />
+          {isVerifiedDoer(doerProfile) && <VerifiedBadge />}
         </div>
-      )}
+        {!isVerifiedDoer(doerProfile) && (
+          <p className="mt-2 text-xs text-neutral-500">
+            The Verified badge shows once your ID is verified and your background check is clear.
+          </p>
+        )}
+      </div>
 
       <div>
         <h2 className="mb-2 text-sm font-semibold text-neutral-700">Your details</h2>

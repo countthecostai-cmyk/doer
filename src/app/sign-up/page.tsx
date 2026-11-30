@@ -7,9 +7,9 @@ export const dynamic = "force-dynamic";
 export default function SignUpPage() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-sm flex-col justify-center px-6">
-      <h1 className="mb-1 text-2xl font-semibold text-neutral-900">Start doing tasks</h1>
+      <h1 className="mb-1 text-2xl font-semibold text-neutral-900">Start earning locally</h1>
       <p className="mb-6 text-sm text-neutral-500">
-        Create an account, then apply to become a Doer to start browsing and claiming tasks.
+        Create an account, then apply to become a Doer and start picking up jobs near you.
       </p>
       <AuthForm mode="sign-up" action={signUp} />
       <p className="mt-6 text-center text-sm text-neutral-500">

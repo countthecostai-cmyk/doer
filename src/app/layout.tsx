@@ -1,13 +1,20 @@
-import type { Metadata } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { SkipLink } from "@/components/SkipLink";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://doer.done.app";
-const title = "Done Doer — Find work nearby";
+const title = "Doer by Done — Earn doing local jobs";
 const description =
-  "The Doer app for Done, a local on-demand task marketplace. Browse open tasks, claim jobs, and get paid.";
+  "Doer is how local people earn with Done, a local services marketplace. Pick up nearby jobs like moving help, yard work, cleaning, errands and pet care, work your own hours, and get paid.";
+
+// One text font everywhere. Bricolage is kept only for the "doer" wordmark.
+const textFont = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 const brandFont = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -16,6 +23,13 @@ const brandFont = Bricolage_Grotesque({
   display: "swap",
 });
 
+// Light-only design: keep Safari's toolbar and built-in controls light even
+// when the phone is in dark mode.
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+  colorScheme: "light",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title,
@@ -23,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     title,
     description,
-    siteName: "Done Doer",
+    siteName: "Doer by Done",
     type: "website",
   },
   twitter: {
@@ -37,8 +51,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={brandFont.variable}>
-      <body className="min-h-screen bg-neutral-50 text-neutral-900 antialiased">
+    <html lang="en" className={`${brandFont.variable} ${textFont.variable}`}>
+      <body className="min-h-screen bg-white text-neutral-900 antialiased">
         <SkipLink />
         <Nav />
         <main id="main-content" tabIndex={-1}>
