@@ -130,6 +130,28 @@ export interface Task {
   is_plus: boolean;
   /** Done Plus credit applied to the charge; Done's share, never the Doer's (0016). */
   credit_applied_cents: number;
+  /** The customer's own offer for the task (0018). Null on legacy fixed-price tasks. */
+  offer_cents: number | null;
+  /** The counter-offer both sides agreed on, when the price came from one (0018). */
+  agreed_offer_id: string | null;
+}
+
+export type TaskOfferStatus = "pending" | "accepted" | "declined" | "countered" | "withdrawn" | "expired";
+
+/** One offer in a task's negotiation (0018). Read via the list_task_offers RPC. */
+export interface TaskOffer {
+  id: string;
+  task_id: string;
+  doer_id: string;
+  doer_name: string | null;
+  doer_rating_avg: number | null;
+  doer_rating_count: number | null;
+  from_role: "doer" | "customer";
+  amount_cents: number;
+  message: string | null;
+  status: TaskOfferStatus;
+  created_at: string;
+  responded_at: string | null;
 }
 
 export interface TaskStatusHistoryRow {
