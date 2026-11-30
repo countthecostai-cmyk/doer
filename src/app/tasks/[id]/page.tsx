@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { TaskActions } from "@/components/TaskActions";
 import { TaskMessages } from "@/components/TaskMessages";
+import { LiveJobTracker } from "@/components/LiveJobTracker";
 import { STATUS_LABELS, type TaskStatus } from "@/lib/task-state-machine";
 import { formatCents } from "@/lib/pricing";
 import type { DoerProfile, Message, Task, TaskStatusHistoryRow, TaskType } from "@/lib/database.types";
@@ -94,10 +95,12 @@ export default async function TaskDetailPage({
           <h1 className="text-2xl font-semibold">{task.task_types?.name ?? task.title}</h1>
           <p className="text-sm text-neutral-500">{task.address}</p>
         </div>
-        <span className="shrink-0 rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-white">
+        <span className="shrink-0 rounded-full bg-cobalt px-3 py-1 text-xs font-medium text-white">
           {STATUS_LABELS[task.status]}
         </span>
       </div>
+
+      {isAssignedDoer && <LiveJobTracker status={task.status} viewer="doer" />}
 
       <a
         href={navigateUrl(task)}

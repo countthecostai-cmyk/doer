@@ -32,7 +32,7 @@ export function TaskActions({
   if (canClaim && status === "matching") {
     return (
       <form action={acceptTask.bind(null, taskId)}>
-        <button className="w-full rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800">
+        <button className="w-full rounded-lg bg-cobalt px-4 py-2.5 text-sm font-medium text-white hover:bg-cobalt-dark">
           Accept this task
         </button>
       </form>
@@ -51,7 +51,7 @@ export function TaskActions({
             </button>
           </form>
           <form action={startTask.bind(null, taskId)}>
-            <button className="w-full rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800">
+            <button className="w-full rounded-lg bg-cobalt px-4 py-2.5 text-sm font-medium text-white hover:bg-cobalt-dark">
               Start task
             </button>
           </form>
@@ -68,7 +68,7 @@ export function TaskActions({
 
       {status === "en_route" && (
         <form action={markArrived.bind(null, taskId)}>
-          <button className="w-full rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800">
+          <button className="w-full rounded-lg bg-cobalt px-4 py-2.5 text-sm font-medium text-white hover:bg-cobalt-dark">
             I&apos;ve arrived
           </button>
         </form>
@@ -76,7 +76,7 @@ export function TaskActions({
 
       {status === "arrived" && (
         <form action={startTask.bind(null, taskId)}>
-          <button className="w-full rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800">
+          <button className="w-full rounded-lg bg-cobalt px-4 py-2.5 text-sm font-medium text-white hover:bg-cobalt-dark">
             Start task
           </button>
         </form>
@@ -129,7 +129,7 @@ function CompleteForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+        className="w-full rounded-lg bg-cobalt px-4 py-2.5 text-sm font-medium text-white hover:bg-cobalt-dark disabled:opacity-50"
       >
         {pending ? "Submitting…" : "Mark complete"}
       </button>
