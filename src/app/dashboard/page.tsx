@@ -67,7 +67,7 @@ export default async function DashboardPage() {
           </p>
           <Link
             href="/doer/apply"
-            className="inline-block rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800"
+            className="inline-block rounded-lg bg-cobalt px-5 py-2.5 text-sm font-medium text-white hover:bg-cobalt-dark"
           >
             Apply to be a Doer
           </Link>
