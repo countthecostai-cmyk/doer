@@ -79,6 +79,9 @@ export function PoolList({ tasks }: { tasks: TaskWithType[] }) {
                 <p className="text-xs text-neutral-500">{STATUS_LABELS[task.status]}</p>
               </div>
               <div className="shrink-0 text-right">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
+                  {task.offer_cents != null ? `Offer ${formatCents(task.offer_cents, task.currency)} · you get` : "You get"}
+                </p>
                 <p className="text-base font-bold text-neutral-900">
                   {formatCents(task.doer_payout_cents, task.currency)}
                 </p>

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { acceptTask, markEnRoute, markArrived, startTask, completeTask, cancelTask } from "@/app/tasks/actions";
 import type { TaskStatus } from "@/lib/task-state-machine";
+import { formatCents } from "@/lib/pricing";
 
 // Doer-only action gating — mirrors TRANSITION_ACTORS for actor "doer".
 // Never render a button for a move the state machine doesn't allow a doer
@@ -22,8 +23,11 @@ export function TaskActions({
   requiresPhotoProof,
   isAssignedDoer,
   canClaim,
+  offerCents = null,
 }: {
   taskId: string;
+  /** The customer's offer on a name-your-price task; null for fixed-price tasks. */
+  offerCents?: number | null;
   status: TaskStatus;
   requiresPhotoProof: boolean;
   isAssignedDoer: boolean;
@@ -33,7 +37,7 @@ export function TaskActions({
     return (
       <form action={acceptTask.bind(null, taskId)}>
         <button className="w-full rounded-lg bg-cobalt px-4 py-2.5 text-sm font-medium text-white hover:bg-cobalt-dark">
-          Accept this task
+          {offerCents != null ? `Accept at ${formatCents(offerCents)}` : "Accept this task"}
         </button>
       </form>
     );
