@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DoerApplyForm } from "@/components/DoerApplyForm";
@@ -24,11 +25,24 @@ export default async function DoerApplyPage() {
     <div className="mx-auto max-w-lg px-6 py-10">
       <h1 className="mb-1 text-2xl font-semibold">Become a Doer</h1>
       <p className="mb-6 text-sm text-neutral-500">
-        Tell us a bit about yourself. Once you’re approved, you’ll see open jobs near you and can start earning.
+        Free to start. Tell us a bit about yourself, verify your ID with a quick selfie, and we run a free registry
+        search. Once you’re approved, you’ll see open jobs near you and can start earning.
+      </p>
+      <p className="mb-6 text-sm text-neutral-500">
+        The full background check is paid from your first earnings, never up front. It unlocks in-home jobs and jobs
+        with kids, seniors, pets left alone, or driving people.
       </p>
 
       {profile ? (
-        <StatusCard status={profile.status} />
+        <>
+          <StatusCard status={profile.status} />
+          <Link
+            href="/doer/verify"
+            className="mt-4 block rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm font-medium text-neutral-900 hover:bg-neutral-50"
+          >
+            See your checks →
+          </Link>
+        </>
       ) : (
         <DoerApplyForm />
       )}
@@ -40,7 +54,7 @@ function StatusCard({ status }: { status: DoerProfile["status"] }) {
   const copy: Record<DoerProfile["status"], { title: string; body: string; tone: string }> = {
     pending: {
       title: "Application pending",
-      body: "We're reviewing your application. This is usually quick.",
+      body: "Verify your ID to keep things moving. We run your free registry search and review your application next.",
       tone: "border-amber-200 bg-amber-50 text-amber-800",
     },
     approved: {
